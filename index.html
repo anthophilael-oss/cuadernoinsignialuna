@@ -117,7 +117,6 @@ h2{font-size:1.9rem;margin:30px 0 10px}
   <p class="who">Lector o lectora: <span id="name" class="hand" contenteditable="true" spellcheck="false" role="textbox" aria-label="Tu nombre">escribe tu nombre</span></p></div>
   <div class="tools">
     <button class="main" id="pdf" type="button">Descargar PDF</button>
-    <button class="ghost" id="upl" type="button" aria-pressed="false">📷 Usar mi imagen</button>
     <button class="ghost" id="snd" type="button" aria-pressed="true">🔊 Sonido</button>
     <button class="ghost" id="theme" type="button">Cambiar tema</button>
     <button class="ghost" id="reset" type="button">Vaciar cuaderno</button>
@@ -128,7 +127,7 @@ h2{font-size:1.9rem;margin:30px 0 10px}
   <div class="next"><p id="nextText"></p><div class="bar"><b id="fill"></b></div></div>
 </div>
 <h2>Mis misiones</h2>
-<p class="hint">Toca una casilla vacía para pegar el sticker del día.</p>
+<p class="hint">Toca una casilla para subir tu sticker en PNG.</p>
 <div id="mods"></div>
 <button class="add" id="addMod" type="button">+ Añadir otro módulo</button>
 <h2>Premios por ganar</h2>
@@ -136,7 +135,7 @@ h2{font-size:1.9rem;margin:30px 0 10px}
 <div class="prizes" id="prizes"></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-<input id="file" type="file" accept="image/*" hidden>
+<input id="file" type="file" accept="image/png" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -224,8 +223,6 @@ document.addEventListener("click",function(e){
   var s=e.target.closest(".slot");if(!s)return;
   cur={m:+s.dataset.m,i:+s.dataset.i};
   if(e.target.closest("[data-rm]")){S.mods[cur.m].s[cur.i]=null;save();render();sfx("remove");return}
-  var mm=S.mods[cur.m];
-  if(!up&&ST[cur.m]){if(!mm.s[cur.i])place(cur,"b");return}
   $("file").click();
 });
 document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("slot")){e.preventDefault();e.target.click()}});
@@ -238,14 +235,13 @@ function place(c,v){var before=total();S.mods[c.m].s[c.i]=v;save();render();
   var el=document.querySelector('.slot[data-m="'+c.m+'"][data-i="'+c.i+'"]');if(el){el.classList.add("pop");setTimeout(function(){el.classList.remove("pop")},900)}
   if(won.length){toast("¡Premio desbloqueado: "+won.pop().t+"!");confetti(150);sfx("prize")}else if(c.i===4){toast("¡Gran final! Insignia pegada");confetti(80);sfx("final")}else{toast("¡Sticker pegado!");confetti(35);sfx("sticker")}}
 function put(c,f){
-  if(!c||!/^image\//.test(f.type)){toast("Elige una imagen PNG, JPG o WEBP.");return}
+  if(!c||!(f.type==="image/png"||/\.png$/i.test(f.name))){toast("Sube el sticker en formato PNG.");return}
   var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){
     var mx=c.i===4?900:360,k=Math.min(1,mx/Math.max(im.width,im.height)),cv=document.createElement("canvas");
     cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
     up=false;updUp();place(c,cv.toDataURL("image/png"))
   };im.src=fr.result};fr.readAsDataURL(f)}
-function updUp(){var b=$("upl");b.setAttribute("aria-pressed",up?"true":"false");b.textContent=up?"📷 Elige una casilla":"📷 Usar mi imagen"}
-$("upl").onclick=function(){up=!up;updUp();if(up)toast("Toca una casilla para subir tu propia imagen.")};
+function updUp(){}
 $("addMod").onclick=function(){S.mods.push(mod("Módulo "+(S.mods.length+1)));save();render()};
 var rt;$("reset").onclick=function(){var b=this;if(b.dataset.s){S.mods=fresh();save();render();b.textContent="Vaciar cuaderno";delete b.dataset.s;return}
   b.dataset.s=1;b.textContent="Toca otra vez para confirmar";clearTimeout(rt);rt=setTimeout(function(){b.textContent="Vaciar cuaderno";delete b.dataset.s},3500)};
